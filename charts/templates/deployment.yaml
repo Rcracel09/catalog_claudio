@@ -1,0 +1,65 @@
+{{/*
+  This template iterates over .Values.apps
+  Each app must at least have: image, port, replicas
+  We use `required` to enforce those exist for each app
+*/}}
+{{- range $name, $app := .Values.apps }}
+{{- if not (hasKey $app "enabled") }}{{- $_ := set $app "enabled" true }}{{- end }}
+{{- if $app.enabled }}
+{{- $image := required (printf "apps.%s.image is required" $name) $app.image -}}
+{{- $port := required (printf "apps.%s.port is required" $name) $app.port -}}
+{{- $replicas := default 1 $app.replicas -}}
+{{- $safeName := replace "_" "-" $name -}}
+{{- $requiresAuth := default true $app.requiresAuth -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ printf "%s-deploy" $safeName | trunc 63 | trimSuffix "-" }}
+  labels:
+    app: {{ $safeName }}
+    requiresAuth: {{ $requiresAuth | quote }}
+  annotations:
+    catalog.auth/enabled: {{ $requiresAuth | quote }}
+    {{- if $requiresAuth }}
+    catalog.auth/login-service: "projeto-ltp-labs"
+    {{- end }}
+spec:
+  replicas: {{ $replicas }}
+  selector:
+    matchLabels:
+      app: {{ $safeName }}
+  template:
+    metadata:
+      labels:
+        app: {{ $safeName }}
+        requiresAuth: {{ $requiresAuth | quote }}
+    spec:
+      containers:
+        - name: {{ $safeName }}
+          image: "{{ $image }}"
+          imagePullPolicy: {{ default "IfNotPresent" $app.imagePullPolicy }}
+          ports:
+            - containerPort: {{ $port }}
+          env:
+          {{- if $requiresAuth }}
+          # Auth environment variables (automatically injected)
+          - name: VITE_LOGIN_URL
+            value: {{ $.Values.global.auth.loginUrl | default "http://localhost:30300/login" | quote }}
+          - name: VITE_AUTH_API_URL
+            value: {{ $.Values.global.auth.apiUrl | default "http://localhost:30300/api/auth" | quote }}
+          {{- end }}
+          {{- if $app.env }}
+          # Custom environment variables from values.yaml
+          {{ range $k, $v := $app.env }}
+          - name: {{ $k | quote }}
+            value: {{ $v | quote }}
+          {{ end }}
+          {{- end }}
+          {{- if $app.resources }}
+          resources:
+{{- toYaml $app.resources | nindent 12 }}
+          {{- end }}
+
+---
+{{- end }}
+{{- end }}

@@ -1,0 +1,22 @@
+{{- range $name, $app := .Values.apps -}}
+{{- if not (hasKey $app "enabled") }}{{- $_ := set $app "enabled" true }}{{- end -}}
+{{- if $app.enabled }}
+{{- $safeName := replace "_" "-" $name -}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ printf "%s-svc" $safeName | trunc 63 | trimSuffix "-" }}
+  labels:
+    app: {{ $safeName }}
+spec:
+  selector:
+    app: {{ $safeName }}
+  ports:
+    - port: {{ $app.port }}
+      targetPort: {{ $app.port }}
+      protocol: TCP
+      name: http
+  type: {{ default "NodePort" $app.serviceType }}
+---
+{{- end }}
+{{- end }}

@@ -1,0 +1,24 @@
+# default apps map is empty
+apps: {}
+
+# global defaults (optional)
+global:
+  namespace: default
+  
+  # Authentication configuration (shared across all apps)
+  # These values will be automatically injected as environment variables
+  # into apps that have requiresAuth: true (default)
+  auth:
+    # URL of the login service (projeto_ltp_labs)
+    # This will be injected as VITE_LOGIN_URL
+    # Override with: --set global.auth.loginUrl=http://YOUR_IP:30300/login
+    loginUrl: "http://localhost:30300/login"
+    
+    # URL of the authentication API
+    # This will be injected as VITE_AUTH_API_URL
+    # Override with: --set global.auth.apiUrl=http://YOUR_IP:30300/api/auth
+    apiUrl: "http://localhost:30300/api/auth"
+    
+    # Service name for authentication (for reference/documentation)
+    serviceName: "projeto-ltp-labs"
+    servicePort: 30300

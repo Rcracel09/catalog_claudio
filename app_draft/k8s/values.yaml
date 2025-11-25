@@ -1,0 +1,28 @@
+# This file is intended to be consumed by the umbrella chart script.
+# It's not the full "apps" map — the deploy script wraps it under apps.<name>
+image: app_draft:local
+replicas: 1
+port: 80
+
+# Authentication requirement (default: true)
+# Set to false if this app doesn't need authentication
+requiresAuth: true
+
+# optional
+env:
+  NODE_ENV: "production"
+
+resources:
+  limits:
+    cpu: "500m"
+    memory: "256Mi"
+  requests:
+    cpu: "100m"
+    memory: "64Mi"
+
+serviceType: NodePort
+
+ingress:
+  host: app-draft.local  # optional; if you use ingress, set this
+  path: /
+  class: nginx

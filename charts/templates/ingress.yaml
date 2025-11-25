@@ -1,0 +1,27 @@
+{{- $ing := default (dict) .Values.ingress }}
+{{- if $ing.enabled }}
+{{- range $name, $app := .Values.apps -}}
+{{- $safeName := replace "_" "-" $name -}}
+{{- if and $app.enabled $app.ingress.host }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ printf "%s-ing" $safeName | trunc 63 | trimSuffix "-" }}
+  annotations:
+    kubernetes.io/ingress.class: {{ default "nginx" $app.ingress.class }}
+spec:
+  rules:
+    - host: {{ $app.ingress.host }}
+      http:
+        paths:
+          - path: {{ default "/" $app.ingress.path }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ printf "%s-svc" $safeName | trunc 63 | trimSuffix "-" }}
+                port:
+                  number: {{ $app.port }}
+---
+{{- end }}
+{{- end }}
+{{- end }}

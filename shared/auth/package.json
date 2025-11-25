@@ -1,0 +1,11 @@
+{
+  "name": "@catalog/auth",
+  "version": "1.0.0",
+  "description": "Biblioteca de autenticação compartilhada para apps do catalog",
+  "type": "module",
+  "main": "index.ts",
+  "types": "index.ts",
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0"
+  }
+}

@@ -3,7 +3,7 @@ set -euo pipefail
 
 APP="$1"         # e.g. app_draft
 CHART_DIR="charts/"
-RELEASE_NAME="catalog-release"
+RELEASE_NAME="${APP//_/-}"
 NAMESPACE="${2:-default}"
 
 if [ -z "$APP" ]; then
